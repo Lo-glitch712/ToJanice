@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas, Janice ✦</title>
+  <style>
+    /* =====================================================================
+       Cozy Holiday ASCII Terminal Palette & Base Styles
+       ===================================================================== */
+    :root {
+      --bg-deep: #0a1418;
+      --bg-mid: #0f1d22;
+      --bg-panel: rgba(12, 24, 29, 0.88);
+      --cream: #f6eedf;
+      --cream-dim: #b8c2be;
+      --gold: #ffd66b;
+      --red: #ff6b6b;
+      --green: #63c78a;
+      --green-deep: #3d8f5d;
+      --ice: #a9e4ff;
+      --pink: #ffb3c6;
+      --border-glow: rgba(255, 214, 107, 0.22);
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% 18%, #152b31 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 10px 28px;
+      position: relative;
+      min-height: 100dvh;
+    }
+
+    /* =====================================================================
+       Background Falling ASCII Snow Canvas
+       ===================================================================== */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Sparkle burst canvas layer above UI */
+    #sparkle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .sparkle-particle {
+      position: fixed;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      pointer-events: none;
+      user-select: none;
+      will-change: transform, opacity;
+      text-shadow: 0 0 8px currentColor;
+      animation: sparkleFloat var(--dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sparkleFloat {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.7) rotate(0deg);
+      }
+      75% {
+        opacity: 0.9;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -80px))) scale(1.25) rotate(var(--rot, 120deg));
+      }
+    }
+
+    /* =====================================================================
+       App Container & Two-Stage View Transitions
+       ===================================================================== */
+    .stage-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .view {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view.hidden {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+    }
+
+    .view.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      position: relative;
+      visibility: visible;
+    }
+
+    /* Shared crisp ASCII block styling */
+    .ascii-pre {
+      font-family: var(--font-mono);
+      white-space: pre;
+      line-height: 1.28;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    /* Color utility spans for ASCII art */
+    .c-gold { color: var(--gold); text-shadow: 0 0 8px rgba(255, 214, 107, 0.45); }
+    .c-red { color: var(--red); text-shadow: 0 0 7px rgba(255, 107, 107, 0.4); }
+    .c-green { color: var(--green); }
+    .c-green-d { color: var(--green-deep); }
+    .c-ice { color: var(--ice); text-shadow: 0 0 7px rgba(169, 228, 255, 0.38); }
+    .c-pink { color: var(--pink); text-shadow: 0 0 7px rgba(255, 179, 198, 0.38); }
+    .c-cream { color: var(--cream); }
+    .c-dim { color: var(--cream-dim); }
+    .c-trunk { color: #b58458; }
+
+    /* Subtle twinkle animation for stars and ornaments */
+    .twinkle {
+      display: inline-block;
+      transition: opacity 0.6s ease, color 0.6s ease, text-shadow 0.6s ease;
+    }
+
+    .star-glow {
+      animation: starPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes starPulse {
+      0%, 100% {
+        color: #ffd66b;
+        text-shadow: 0 0 8px rgba(255, 214, 107, 0.75), 0 0 18px rgba(255, 214, 107, 0.35);
+      }
+      50% {
+        color: #fff4cc;
+        text-shadow: 0 0 14px rgba(255, 238, 170, 0.95), 0 0 28px rgba(255, 214, 107, 0.55);
+      }
+    }
+
+    /* =====================================================================
+       Stage 1: Sealed ASCII Envelope Screen
+       ===================================================================== */
+    .envelope-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 8px;
+    }
+
+    .envelope-trigger {
+      background: transparent;
+      border: none;
+      padding: 10px 6px;
+      cursor: pointer;
+      color: var(--cream);
+      border-radius: 10px;
+      transition: transform 0.25s ease, filter 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      max-width: 100%;
+    }
+
+    .envelope-trigger:hover,
+    .envelope-trigger:focus-visible {
+      transform: translateY(-3px) scale(1.015);
+      filter: drop-shadow(0 0 14px rgba(255, 214, 107, 0.22));
+      outline: none;
+    }
+
+    .envelope-trigger:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .envelope-ascii {
+      font-size: clamp(9.2px, 2.55vw, 15px);
+      line-height: 1.32;
+      text-align: left;
+      background: linear-gradient(180deg, rgba(16, 33, 39, 0.72), rgba(10, 20, 24, 0.85));
+      border-radius: 8px;
+      padding: 8px 6px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 0 24px rgba(255, 214, 107, 0.04);
+    }
+
+    .env-hint {
+      font-size: clamp(11px, 2.8vw, 12.5px);
+      color: var(--cream-dim);
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+      text-align: center;
+    }
+
+    /* ASCII Styled Buttons */
+    .ascii-btn {
+      font-family: var(--font-mono);
+      font-size: clamp(12px, 3vw, 13.5px);
+      color: var(--gold);
+      background: rgba(18, 34, 40, 0.88);
+      border: 1px solid rgba(255, 214, 107, 0.48);
+      border-radius: 6px;
+      padding: 10px 18px;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 0 16px rgba(255, 214, 107, 0.14);
+    }
+
+    .ascii-btn:hover,
+    .ascii-btn:focus-visible {
+      background: rgba(255, 214, 107, 0.14);
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(255, 214, 107, 0.28);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .ascii-btn:active {
+      transform: translateY(1px);
+    }
+
+    .ascii-btn.primary-glow {
+      animation: btnGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes btnGlow {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(255, 214, 107, 0.18);
+      }
+      50% {
+        box-shadow: 0 0 26px rgba(255, 214, 107, 0.42);
+      }
+    }
+
+    /* =====================================================================
+       Stage 2: Opened ASCII Letter Frame
+       ===================================================================== */
+    .terminal-frame {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid rgba(246, 238, 223, 0.2);
+      border-radius: 12px;
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.55),
+        0 0 36px rgba(255, 214, 107, 0.06),
+        inset 0 0 30px rgba(10, 20, 24, 0.6);
+      padding: clamp(12px, 3vw, 22px);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Compact Top Control Bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(246, 238, 223, 0.2);
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      font-family: var(--font-mono);
+      font-size: clamp(10.5px, 2.6vw, 12px);
+      color: var(--cream);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(246, 238, 223, 0.22);
+      border-radius: 5px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .ctrl-btn:hover,
+    .ctrl-btn:focus-visible {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(255, 214, 107, 0.08);
+      outline: none;
+    }
+
+    .ctrl-btn.music-on {
+      border-color: rgba(99, 199, 138, 0.55);
+      color: var(--green);
+    }
+
+    /* Centerpiece ASCII Tree */
+    .tree-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 2px;
+      width: 100%;
+    }
+
+    .tree-pre {
+      font-size: clamp(9.6px, 2.6vw, 13.8px);
+      line-height: 1.18;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    /* Interactive Gifts Area */
+    .gifts-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: -2px;
+    }
+
+    .gift-note-slot {
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: clamp(10.8px, 2.7vw, 12.5px);
+      color: var(--gold);
+      padding: 2px 10px;
+      border-radius: 99px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .gift-note-slot.empty {
+      opacity: 0.55;
+      color: var(--cream-dim);
+      font-size: clamp(10px, 2.4vw, 11.5px);
+    }
+
+    .gift-note-slot.pop {
+      animation: notePop 0.35s ease;
+    }
+
+    @keyframes notePop {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .gifts-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(6px, 2.2vw, 20px);
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .gift-box {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 5px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      color: var(--cream);
+    }
+
+    .gift-box:hover,
+    .gift-box:focus-visible {
+      transform: translateY(-3px);
+      border-color: rgba(255, 214, 107, 0.35);
+      background: rgba(255, 255, 255, 0.03);
+      outline: none;
+    }
+
+    .gift-box:active {
+      transform: scale(0.96);
+    }
+
+    .gift-box pre {
+      font-family: var(--font-mono);
+      white-space: pre;
+      font-size: clamp(8.8px, 2.4vw, 12.2px);
+      line-height: 1.15;
+      text-align: left;
+      pointer-events: none;
+    }
+
+    .gift-box.opened {
+      border-color: rgba(255, 214, 107, 0.28);
+      background: rgba(255, 214, 107, 0.04);
+    }
+
+    /* Framed ASCII Letter Body */
+    .letter-box {
+      width: 100%;
+      border: 1px solid rgba(246, 238, 223, 0.32);
+      border-radius: 8px;
+      background: rgba(8, 17, 21, 0.78);
+      padding: clamp(14px, 3.2vw, 22px);
+      position: relative;
+      cursor: pointer;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .letter-box::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(255, 214, 107, 0.16);
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .letter-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(246, 238, 223, 0.16);
+    }
+
+    .letter-title {
+      font-size: clamp(12px, 3vw, 14.5px);
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 10px rgba(255, 214, 107, 0.3);
+    }
+
+    .letter-postmark {
+      font-size: clamp(10px, 2.5vw, 11.5px);
+      color: var(--red);
+      border: 1px solid rgba(255, 107, 107, 0.45);
+      border-radius: 4px;
+      padding: 2px 7px;
+      letter-spacing: 0.08em;
+    }
+
+    .letter-content {
+      font-size: clamp(12.5px, 3.1vw, 14.5px);
+      line-height: 1.72;
+      color: var(--cream);
+      min-height: 175px;
+    }
+
+    .letter-content p {
+      margin-bottom: 12px;
+    }
+
+    .letter-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .letter-signoff {
+      margin-top: 14px;
+      color: var(--cream);
+    }
+
+    .letter-signoff .sig-name {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .cursor {
+      display: inline-block;
+      color: var(--gold);
+      animation: blinkCursor 0.85s step-end infinite;
+      margin-left: 1px;
+    }
+
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .skip-hint {
+      font-size: 10.5px;
+      color: var(--cream-dim);
+      opacity: 0.55;
+      text-align: right;
+      margin-top: 8px;
+      transition: opacity 0.3s ease;
+    }
+
+    .skip-hint.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Bottom Sparkles Action */
+    .letter-footer-action {
+      display: flex;
+      justify-content: center;
+      padding-top: 4px;
+    }
+
+    /* Small screen fine-tuning down to 360px */
+    @media (max-width: 400px) {
+      body {
+        padding: 12px 8px 22px;
+      }
+      .terminal-frame {
+        padding: 11px 9px;
+      }
+      .envelope-ascii {
+        font-size: 8.6px;
+        line-height: 1.28;
+      }
+      .tree-pre {
+        font-size: 9px;
+      }
+      .gift-box pre {
+        font-size: 8px;
+      }
+      .gifts-row {
+        gap: 4px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .star-glow,
+      .ascii-btn.primary-glow,
+      .cursor {
+        animation: none;
+      }
+      .view {
+        transition: opacity 0.25s ease;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle falling ASCII snowfall canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sparkle burst overlay -->
+  <div id="sparkle-layer" aria-hidden="true"></div>
+
+  <main class="stage-wrapper">
+    <!-- ===================================================================
+         STAGE 1: Sealed ASCII Envelope Screen
+         =================================================================== -->
+    <section id="envelope-view" class="view active" aria-label="Sealed Christmas Letter">
+      <div class="envelope-card">
+        <button id="envelope-tap" class="envelope-trigger" type="button" aria-label="Open Christmas letter for Janice">
+          <pre class="ascii-pre envelope-ascii" id="envelope-art" aria-hidden="true"></pre>
+        </button>
+
+        <button id="open-btn" class="ascii-btn primary-glow" type="button">
+          [ ✉ Open Letter ]
+        </button>
+
+        <p class="env-hint">tap the envelope to open</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         STAGE 2: Opened ASCII Letter Interface
+         =================================================================== -->
+    <section id="letter-view" class="view hidden" aria-label="Christmas Greeting Letter for Janice">
+      <div class="terminal-frame">
+        <!-- Minimal ASCII Top Bar Controls -->
+        <div class="top-bar">
+          <div class="bar-group">
+            <button id="music-toggle" class="ctrl-btn" type="button" aria-pressed="false">
+              [ ♪ Music: OFF ]
+            </button>
+          </div>
+          <div class="bar-group">
+            <button id="replay-btn" class="ctrl-btn" type="button">
+              [ ↺ Replay ]
+            </button>
+            <button id="close-btn" class="ctrl-btn" type="button">
+              [ ✕ Close ]
+            </button>
+          </div>
+        </div>
+
+        <!-- Centerpiece Animated ASCII Christmas Tree -->
+        <div class="tree-section">
+          <pre id="tree-art" class="ascii-pre tree-pre" aria-label="ASCII Christmas tree with twinkling lights"></pre>
+        </div>
+
+        <!-- Interactive Gift Boxes Underneath the Tree -->
+        <div class="gifts-section">
+          <div id="gift-note" class="gift-note-slot empty" role="status" aria-live="polite">
+            [ tap a gift below ]
+          </div>
+          <div class="gifts-row">
+            <button class="gift-box" type="button" data-gift="0" aria-label="Open red gift box">
+              <pre><span class="c-gold">   _   _</span>
+<span class="c-gold">  ( )_( )</span>
+<span class="c-red">┌────</span><span class="c-gold">┼</span><span class="c-red">────┐</span>
+<span class="c-red">│    </span><span class="c-gold">│</span><span class="c-red">    │</span>
+<span class="c-red">├────</span><span class="c-gold">┼</span><span class="c-red">────┤</span>
+<span class="c-red">│    </span><span class="c-gold">│</span><span class="c-red">    │</span>
+<span class="c-red">└────</span><span class="c-gold">┴</span><span class="c-red">────┘</span></pre>
+            </button>
+
+            <button class="gift-box" type="button" data-gift="1" aria-label="Open gold gift box">
+              <pre><span class="c-red">   _   _</span>
+<span class="c-red">  ( )_( )</span>
+<span class="c-gold">┌────</span><span class="c-red">┼</span><span class="c-gold">────┐</span>
+<span class="c-gold">│    </span><span class="c-red">│</span><span class="c-gold">    │</span>
+<span class="c-gold">├────</span><span class="c-red">┼</span><span class="c-gold">────┤</span>
+<span class="c-gold">│    </span><span class="c-red">│</span><span class="c-gold">    │</span>
+<span class="c-gold">└────</span><span class="c-red">┴</span><span class="c-gold">────┘</span></pre>
+            </button>
+
+            <button class="gift-box" type="button" data-gift="2" aria-label="Open pine green gift box">
+              <pre><span class="c-ice">   _   _</span>
+<span class="c-ice">  ( )_( )</span>
+<span class="c-green">┌────</span><span class="c-ice">┼</span><span class="c-green">────┐</span>
+<span class="c-green">│    </span><span class="c-ice">│</span><span class="c-green">    │</span>
+<span class="c-green">├────</span><span class="c-ice">┼</span><span class="c-green">────┤</span>
+<span class="c-green">│    </span><span class="c-ice">│</span><span class="c-green">    │</span>
+<span class="c-green">└────</span><span class="c-ice">┴</span><span class="c-green">────┘</span></pre>
+            </button>
+          </div>
+        </div>
+
+        <!-- Framed ASCII Letter Body -->
+        <article id="letter-box" class="letter-box" title="Click to reveal full message">
+          <header class="letter-header">
+            <span class="letter-title">* MERRY CHRISTMAS, JANICE *</span>
+            <span class="letter-postmark">DEC 2026</span>
+          </header>
+
+          <div id="letter-content" class="letter-content" aria-live="polite"></div>
+          <div id="skip-hint" class="skip-hint">tap letter to show all</div>
+        </article>
+
+        <!-- Sparkles Button Beneath Sign-Off -->
+        <div class="letter-footer-action">
+          <button id="sparkle-btn" class="ascii-btn" type="button">
+            [ ✦ Send Sparkles ]
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         1. Elements & State
+         =================================================================== */
+      const envelopeView = document.getElementById('envelope-view');
+      const letterView = document.getElementById('letter-view');
+      const envelopeArtEl = document.getElementById('envelope-art');
+      const envelopeTap = document.getElementById('envelope-tap');
+      const openBtn = document.getElementById('open-btn');
+      const closeBtn = document.getElementById('close-btn');
+      const replayBtn = document.getElementById('replay-btn');
+      const musicToggle = document.getElementById('music-toggle');
+      const treeArtEl = document.getElementById('tree-art');
+      const giftButtons = document.querySelectorAll('.gift-box');
+      const giftNoteEl = document.getElementById('gift-note');
+      const letterBox = document.getElementById('letter-box');
+      const letterContentEl = document.getElementById('letter-content');
+      const skipHintEl = document.getElementById('skip-hint');
+      const sparkleBtn = document.getElementById('sparkle-btn');
+      const sparkleLayer = document.getElementById('sparkle-layer');
+      const snowCanvas = document.getElementById('snow-canvas');
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const GIFT_NOTES = [
+        '✦ Good health & peaceful days ahead',
+        '✦ More laughs & bright moments in 2027',
+        '✦ All the kindness you give, back to you'
+      ];
+
+      const LETTER_SEGMENTS = [
+        { type: 'p', text: 'Merry Christmas, Janice!' },
+        {
+          type: 'p',
+          text: 'Just wanted to remind you how much I appreciate you. Thank you for making this year a little brighter for me and everyone around you.'
+        },
+        { type: 'p', text: 'Enjoy the holidays and ingat lagi!' },
+        { type: 'signoff', line1: 'Warmly,', name: 'Lon' }
+      ];
+
+      let typingTimer = null;
+      let isTyping = false;
+      let isOpened = false;
+
+      /* ===================================================================
+         2. Pure Web Audio API Music Box & Sound Effects
+         =================================================================== */
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicTimer = null;
+      let noteIndex = 0;
+
+      // Note frequencies (Hz)
+      const NOTE = {
+        REST: 0,
+        G4: 392.00,
+        A4: 440.00,
+        B4: 493.88,
+        C5: 523.25,
+        D5: 587.33,
+        E5: 659.25,
+        F5: 698.46,
+        G5: 783.99,
+        A5: 880.00
+      };
+
+      // Gentle music-box rendition of "We Wish You a Merry Christmas"
+      // Each entry: [frequency, beats]
+      const MELODY = [
+        [NOTE.G4, 1],
+        [NOTE.C5, 1], [NOTE.C5, 0.5], [NOTE.D5, 0.5], [NOTE.C5, 0.5], [NOTE.B4, 0.5],
+        [NOTE.A4, 1], [NOTE.A4, 1], [NOTE.A4, 1],
+        [NOTE.D5, 1], [NOTE.D5, 0.5], [NOTE.E5, 0.5], [NOTE.D5, 0.5], [NOTE.C5, 0.5],
+        [NOTE.B4, 1], [NOTE.G4, 1], [NOTE.G4, 1],
+        [NOTE.E5, 1], [NOTE.E5, 0.5], [NOTE.F5, 0.5], [NOTE.E5, 0.5], [NOTE.D5, 0.5],
+        [NOTE.C5, 1], [NOTE.A4, 1], [NOTE.G4, 0.5], [NOTE.G4, 0.5],
+        [NOTE.A4, 1], [NOTE.D5, 1], [NOTE.B4, 1],
+        [NOTE.C5, 2], [NOTE.REST, 1]
+      ];
+
+      function initAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            audioCtx = new AudioCtx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // Soft celesta / music-box tone with smooth envelope
+      function playTone(freq, duration = 0.55, volume = 0.045, type = 'sine') {
+        try {
+          const ctx = initAudio();
+          if (!ctx || freq <= 0) return;
+
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const oscOver = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const gainOver = ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          // Subtle soft overtone for music-box shimmer
+          oscOver.type = 'triangle';
+          oscOver.frequency.setValueAtTime(freq * 2, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          gainOver.gain.setValueAtTime(0.0001, now);
+          gainOver.gain.linearRampToValueAtTime(volume * 0.22, now + 0.015);
+          gainOver.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.55);
+
+          osc.connect(gain);
+          oscOver.connect(gainOver);
+          gain.connect(ctx.destination);
+          gainOver.connect(ctx.destination);
+
+          osc.start(now);
+          oscOver.start(now);
+          osc.stop(now + duration + 0.04);
+          oscOver.stop(now + duration + 0.04);
+        } catch (err) {
+          // Ignore audio errors silently to keep UI error-free
+        }
+      }
+
+      function playOpenSound() {
+        const chord = [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C5 * 2];
+        chord.forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.75, 0.036, 'sine'), idx * 65);
+        });
+      }
+
+      function playGiftChime() {
+        playTone(NOTE.E5, 0.45, 0.042, 'sine');
+        setTimeout(() => playTone(NOTE.G5, 0.6, 0.042, 'sine'), 80);
+        setTimeout(() => playTone(NOTE.A5, 0.75, 0.035, 'triangle'), 160);
+      }
+
+      function playSparkleChord() {
+        const arp = [NOTE.C5, NOTE.D5, NOTE.E5, NOTE.G5, NOTE.A5, NOTE.C5 * 2];
+        arp.forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.85, 0.03, 'sine'), idx * 55);
+        });
+      }
+
+      function scheduleNextNote() {
+        if (!musicPlaying) return;
+        const [freq, beats] = MELODY[noteIndex];
+        const beatMs = 460;
+        if (freq > 0) {
+          playTone(freq, (beats * beatMs) / 1000 * 1.45, 0.032, 'sine');
+        }
+        noteIndex = (noteIndex + 1) % MELODY.length;
+        musicTimer = setTimeout(scheduleNextNote, beats * beatMs);
+      }
+
+      function setMusicState(on) {
+        musicPlaying = on;
+        if (musicTimer) {
+          clearTimeout(musicTimer);
+          musicTimer = null;
+        }
+        if (on) {
+          initAudio();
+          musicToggle.textContent = '[ ♪ Music: ON ]';
+          musicToggle.classList.add('music-on');
+          musicToggle.setAttribute('aria-pressed', 'true');
+          scheduleNextNote();
+        } else {
+          musicToggle.textContent = '[ ♪ Music: OFF ]';
+          musicToggle.classList.remove('music-on');
+          musicToggle.setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      /* ===================================================================
+         3. ASCII Envelope Rendering (with twinkling outer stars)
+         =================================================================== */
+      function renderEnvelope() {
+        const lines = [
+          `<span class="c-gold twinkle" data-tw>*</span>           <span class="c-ice twinkle" data-tw>✦</span>                  <span class="c-gold twinkle" data-tw>+</span>`,
+          `  <span class="c-cream">╔═════════════════════════════════════╗</span>`,
+          `  <span class="c-cream">║</span> <span class="c-dim">╲</span>                             <span class="c-gold">┌───┐</span> <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>   <span class="c-dim">╲</span>        <span class="c-red">✦</span>  <span class="c-green">°</span>  <span class="c-red">✦</span>            <span class="c-gold">│</span><span class="c-cream">26</span> <span class="c-gold">│</span> <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>     <span class="c-dim">╲_____________________╱</span>   <span class="c-gold">└───┘</span> <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>                                     <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>    <span class="c-dim">TO:</span>   <span class="c-gold">JANICE</span>                     <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>    <span class="c-dim">FROM:</span> <span class="c-green">LON</span>                        <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>                          <span class="c-red">DEC 2026</span>   <span class="c-cream">║</span>`,
+          `  <span class="c-cream">╚═════════════════════════════════════╝</span>`,
+          `       <span class="c-ice twinkle" data-tw>·</span>              <span class="c-gold twinkle" data-tw>✧</span>            <span class="c-pink twinkle" data-tw>*</span>`
+        ];
+        envelopeArtEl.innerHTML = lines.join('\n');
+      }
+
+      /* ===================================================================
+         4. Intricate Multi-Tiered ASCII Christmas Tree with Twinkling Lights
+         =================================================================== */
+      const TREE_TEMPLATE = [
+        '          ★          ',
+        '         /✦\\         ',
+        '        /~o~\\        ',
+        '       /..*..\\       ',
+        '      /^~O~^~^\\      ',
+        '     /  @   +  \\     ',
+        '    /°~^~*~~o~^°\\    ',
+        '   /  o   ~   @  \\   ',
+        '  /^~*~~^~O~^~+~^~\\  ',
+        ' /  +   °   *   o  \\ ',
+        '/~^~@~^~o~^~~+~^~*~^\\',
+        '         |||         ',
+        '         |||         '
+      ];
+
+      function buildTreeHTML() {
+        const ornamentColors = ['c-gold', 'c-red', 'c-ice', 'c-pink', 'c-cream'];
+        return TREE_TEMPLATE.map((row, rowIdx) => {
+          let html = '';
+          for (let i = 0; i < row.length; i++) {
+            const ch = row[i];
+            if (ch === '★') {
+              html += `<span class="star-glow">★</span>`;
+            } else if (ch === '✦') {
+              html += `<span class="c-gold twinkle" data-tw>✦</span>`;
+            } else if (ch === 'o' || ch === 'O' || ch === '@' || ch === '*' || ch === '+') {
+              const colorClass = ornamentColors[(rowIdx + i) % ornamentColors.length];
+              html += `<span class="${colorClass} twinkle" data-ornament>${ch}</span>`;
+            } else if (ch === '°') {
+              html += `<span class="c-ice twinkle" data-tw>°</span>`;
+            } else if (ch === '|') {
+              html += `<span class="c-trunk">|</span>`;
+            } else if (ch === '/' || ch === '\\' || ch === '^' || ch === '~' || ch === '.') {
+              html += `<span class="${(i + rowIdx) % 3 === 0 ? 'c-green' : 'c-green-d'}">${ch}</span>`;
+            } else {
+              html += ch;
+            }
+          }
+          return html;
+        }).join('\n');
+      }
+
+      function startTwinkleLoop() {
+        if (prefersReducedMotion) return;
+        const ornamentClasses = ['c-gold', 'c-red', 'c-ice', 'c-pink', 'c-cream'];
+
+        setInterval(() => {
+          const ornaments = document.querySelectorAll('[data-ornament]');
+          if (ornaments.length > 0) {
+            for (let k = 0; k < 3; k++) {
+              const el = ornaments[Math.floor(Math.random() * ornaments.length)];
+              const nextColor = ornamentClasses[Math.floor(Math.random() * ornamentClasses.length)];
+              ornamentClasses.forEach(cls => el.classList.remove(cls));
+              el.classList.add(nextColor);
+              el.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
+            }
+          }
+
+          const twinkles = document.querySelectorAll('[data-tw]');
+          if (twinkles.length > 0) {
+            const el = twinkles[Math.floor(Math.random() * twinkles.length)];
+            el.style.opacity = (0.35 + Math.random() * 0.65).toFixed(2);
+          }
+        }, 520);
+      }
+
+      /* ===================================================================
+         5. Gentle Typewriter Letter Reveal (click letter to skip)
+         =================================================================== */
+      function clearTyping() {
+        if (typingTimer) {
+          clearTimeout(typingTimer);
+          typingTimer = null;
+        }
+        isTyping = false;
+      }
+
+      function renderFullLetter() {
+        clearTyping();
+        letterContentEl.innerHTML = '';
+        LETTER_SEGMENTS.forEach(seg => {
+          if (seg.type === 'p') {
+            const p = document.createElement('p');
+            p.textContent = seg.text;
+            letterContentEl.appendChild(p);
+          } else if (seg.type === 'signoff') {
+            const div = document.createElement('div');
+            div.className = 'letter-signoff';
+            div.innerHTML = `${seg.line1}<br><span class="sig-name">${seg.name}</span>`;
+            letterContentEl.appendChild(div);
+          }
+        });
+        skipHintEl.classList.add('done');
+      }
+
+      function startTypewriter() {
+        clearTyping();
+        if (prefersReducedMotion) {
+          renderFullLetter();
+          return;
+        }
+
+        isTyping = true;
+        skipHintEl.classList.remove('done');
+        letterContentEl.innerHTML = '';
+
+        // Build flat list of typing steps
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        cursor.textContent = '▌';
+
+        let segIdx = 0;
+        let charIdx = 0;
+        let currentNode = null;
+        let signoffPhase = 0;
+
+        function nextStep() {
+          if (!isTyping) return;
+
+          if (segIdx >= LETTER_SEGMENTS.length) {
+            if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+            isTyping = false;
+            skipHintEl.classList.add('done');
+            return;
+          }
+
+          const seg = LETTER_SEGMENTS[segIdx];
+
+          if (seg.type === 'p') {
+            if (!currentNode) {
+              currentNode = document.createElement('p');
+              letterContentEl.appendChild(currentNode);
+            }
+            if (charIdx < seg.text.length) {
+              const ch = seg.text[charIdx++];
+              currentNode.textContent = seg.text.slice(0, charIdx);
+              currentNode.appendChild(cursor);
+
+              let delay = 28;
+              if (ch === '.' || ch === '!') delay = 220;
+              else if (ch === ',') delay = 110;
+              typingTimer = setTimeout(nextStep, delay);
+            } else {
+              segIdx++;
+              charIdx = 0;
+              currentNode = null;
+              typingTimer = setTimeout(nextStep, 260);
+            }
+          } else if (seg.type === 'signoff') {
+            if (!currentNode) {
+              currentNode = document.createElement('div');
+              currentNode.className = 'letter-signoff';
+              letterContentEl.appendChild(currentNode);
+            }
+            if (signoffPhase === 0) {
+              if (charIdx < seg.line1.length) {
+                charIdx++;
+                currentNode.textContent = seg.line1.slice(0, charIdx);
+                currentNode.appendChild(cursor);
+                typingTimer = setTimeout(nextStep, 40);
+              } else {
+                signoffPhase = 1;
+                charIdx = 0;
+                typingTimer = setTimeout(nextStep, 180);
+              }
+            } else {
+              if (charIdx < seg.name.length) {
+                charIdx++;
+                currentNode.innerHTML = `${seg.line1}<br><span class="sig-name">${seg.name.slice(0, charIdx)}</span>`;
+                currentNode.appendChild(cursor);
+                typingTimer = setTimeout(nextStep, 75);
+              } else {
+                segIdx++;
+                currentNode = null;
+                typingTimer = setTimeout(nextStep, 120);
+              }
+            }
+          }
+        }
+
+        nextStep();
+      }
+
+      /* ===================================================================
+         6. Sparkle Burst Effect
+         =================================================================== */
+      function spawnSparkles(originX, originY, count = 24) {
+        const chars = ['*', '✦', '✧', '+'];
+        const colors = ['#ffd66b', '#ff6b6b', '#ffe8a3', '#a9e4ff', '#63c78a'];
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'sparkle-particle';
+          el.textContent = chars[Math.floor(Math.random() * chars.length)];
+          el.style.color = colors[Math.floor(Math.random() * colors.length)];
+          el.style.fontSize = `${12 + Math.random() * 14}px`;
+          el.style.left = `${originX}px`;
+          el.style.top = `${originY}px`;
+
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 55 + Math.random() * 150;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist - 40;
+          const rot = (Math.random() - 0.5) * 260;
+          const dur = 0.85 + Math.random() * 0.75;
+
+          el.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+          el.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+          el.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+          el.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+
+          sparkleLayer.appendChild(el);
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, dur * 1000 + 80);
+        }
+      }
+
+      /* ===================================================================
+         7. Gentle Falling ASCII Snowfall Canvas
+         =================================================================== */
+      function initSnow() {
+        const ctx = snowCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const glyphs = ['*', '.', '·', '+', '❄'];
+        let width = 0;
+        let height = 0;
+        let flakes = [];
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          snowCanvas.width = Math.floor(width * dpr);
+          snowCanvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const count = Math.min(48, Math.max(22, Math.floor(width / 26)));
+          flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            char: glyphs[Math.floor(Math.random() * glyphs.length)],
+            speed: 0.35 + Math.random() * 0.75,
+            drift: (Math.random() - 0.5) * 0.45,
+            size: 10 + Math.random() * 7,
+            alpha: 0.16 + Math.random() * 0.34,
+            phase: Math.random() * Math.PI * 2
+          }));
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            ctx.font = `${f.size}px 'JetBrains Mono', 'Courier New', monospace`;
+            ctx.fillStyle = `rgba(246, 238, 223, ${f.alpha})`;
+            ctx.fillText(f.char, f.x, f.y);
+
+            if (!prefersReducedMotion) {
+              f.y += f.speed;
+              f.phase += 0.012;
+              f.x += f.drift + Math.sin(f.phase) * 0.25;
+
+              if (f.y > height + 16) {
+                f.y = -12;
+                f.x = Math.random() * width;
+              }
+              if (f.x < -16) f.x = width + 12;
+              if (f.x > width + 16) f.x = -12;
+            }
+          }
+
+          if (!prefersReducedMotion) {
+            requestAnimationFrame(draw);
+          }
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        draw();
+      }
+
+      /* ===================================================================
+         8. Interaction Handlers
+         =================================================================== */
+      function openLetter() {
+        if (isOpened) return;
+        isOpened = true;
+
+        initAudio();
+        playOpenSound();
+
+        envelopeView.classList.remove('active');
+        envelopeView.classList.add('hidden');
+        letterView.classList.remove('hidden');
+        letterView.classList.add('active');
+
+        setMusicState(true);
+        startTypewriter();
+      }
+
+      function closeLetter() {
+        isOpened = false;
+        clearTyping();
+        setMusicState(false);
+
+        letterView.classList.remove('active');
+        letterView.classList.add('hidden');
+        envelopeView.classList.remove('hidden');
+        envelopeView.classList.add('active');
+      }
+
+      openBtn.addEventListener('click', openLetter);
+      envelopeTap.addEventListener('click', openLetter);
+
+      closeBtn.addEventListener('click', closeLetter);
+
+      replayBtn.addEventListener('click', () => {
+        playTone(NOTE.G5, 0.35, 0.03, 'sine');
+        startTypewriter();
+      });
+
+      musicToggle.addEventListener('click', () => {
+        setMusicState(!musicPlaying);
+      });
+
+      letterBox.addEventListener('click', () => {
+        if (isTyping) {
+          renderFullLetter();
+        }
+      });
+
+      giftButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-gift'));
+          const note = GIFT_NOTES[idx] || GIFT_NOTES[0];
+
+          initAudio();
+          playGiftChime();
+
+          btn.classList.add('opened');
+          giftNoteEl.classList.remove('empty', 'pop');
+          void giftNoteEl.offsetWidth; // trigger reflow for smooth re-pop
+          giftNoteEl.textContent = note;
+          giftNoteEl.classList.add('pop');
+
+          const rect = btn.getBoundingClientRect();
+          spawnSparkles(rect.left + rect.width / 2, rect.top + 8, 12);
+        });
+      });
+
+      sparkleBtn.addEventListener('click', () => {
+        initAudio();
+        playSparkleChord();
+        const rect = sparkleBtn.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width / 2, rect.top, 28);
+      });
+
+      /* ===================================================================
+         9. Initialize
+         =================================================================== */
+      renderEnvelope();
+      treeArtEl.innerHTML = buildTreeHTML();
+      startTwinkleLoop();
+      initSnow();
+    })();
+  </script>
+</body>
+</html>
