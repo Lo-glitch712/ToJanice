@@ -243,7 +243,7 @@
       padding: 10px 18px;
       cursor: pointer;
       letter-spacing: 0.04em;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease, color 0.2s ease;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease, color 0.2s ease, opacity 0.2s ease;
       -webkit-tap-highlight-color: transparent;
       box-shadow: 0 0 16px rgba(255, 214, 107, 0.14);
     }
@@ -261,8 +261,27 @@
       transform: translateY(1px);
     }
 
+    .ascii-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .ascii-btn.primary-glow {
       animation: btnGlow 2.8s ease-in-out infinite;
+    }
+
+    .ascii-btn.reply-trigger {
+      color: var(--green);
+      border-color: rgba(99, 199, 138, 0.52);
+      box-shadow: 0 0 14px rgba(99, 199, 138, 0.14);
+    }
+
+    .ascii-btn.reply-trigger:hover,
+    .ascii-btn.reply-trigger:focus-visible {
+      background: rgba(99, 199, 138, 0.14);
+      border-color: var(--green);
+      box-shadow: 0 0 20px rgba(99, 199, 138, 0.26);
     }
 
     @keyframes btnGlow {
@@ -538,11 +557,164 @@
       pointer-events: none;
     }
 
-    /* Bottom Sparkles Action */
+    /* Bottom Actions */
     .letter-footer-action {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
+      gap: 10px;
       padding-top: 4px;
+    }
+
+    /* =====================================================================
+       Collapsible Reply to Lon Panel (Supabase)
+       ===================================================================== */
+    .reply-panel {
+      width: 100%;
+      border: 1px solid rgba(99, 199, 138, 0.34);
+      border-radius: 8px;
+      background: rgba(8, 17, 21, 0.84);
+      padding: clamp(14px, 3.2vw, 20px);
+      position: relative;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35), 0 0 22px rgba(99, 199, 138, 0.06);
+      animation: panelReveal 0.28s ease;
+    }
+
+    .reply-panel::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(99, 199, 138, 0.2);
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .reply-panel.collapsed {
+      display: none;
+    }
+
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reply-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(246, 238, 223, 0.14);
+    }
+
+    .reply-title {
+      font-size: clamp(11.5px, 2.9vw, 13.5px);
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 0.05em;
+    }
+
+    .reply-sub {
+      font-size: clamp(10px, 2.4vw, 11px);
+      color: var(--cream-dim);
+      opacity: 0.8;
+    }
+
+    .reply-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reply-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .reply-label {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .reply-input,
+    .reply-textarea {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--cream);
+      background: rgba(15, 29, 34, 0.9);
+      border: 1px solid rgba(246, 238, 223, 0.24);
+      border-radius: 6px;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reply-textarea {
+      resize: vertical;
+      min-height: 98px;
+    }
+
+    .reply-input::placeholder,
+    .reply-textarea::placeholder {
+      color: rgba(184, 194, 190, 0.55);
+    }
+
+    .reply-input:focus,
+    .reply-textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(255, 214, 107, 0.14);
+    }
+
+    .reply-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--cream-dim);
+      opacity: 0.72;
+    }
+
+    .reply-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .reply-status {
+      min-height: 18px;
+      font-size: clamp(11px, 2.7vw, 12.2px);
+      line-height: 1.45;
+      color: var(--cream-dim);
+    }
+
+    .reply-status.ok {
+      color: var(--green);
+      text-shadow: 0 0 8px rgba(99, 199, 138, 0.35);
+    }
+
+    .reply-status.err {
+      color: var(--red);
+    }
+
+    .reply-status.sending {
+      color: var(--gold);
+    }
+
+    /* Prevent iOS auto-zoom when focusing inputs */
+    @media (max-width: 600px) {
+      .reply-input,
+      .reply-textarea {
+        font-size: 16px;
+      }
     }
 
     /* Small screen fine-tuning down to 360px */
@@ -566,12 +738,16 @@
       .gifts-row {
         gap: 4px;
       }
+      .letter-footer-action .ascii-btn {
+        width: 100%;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .star-glow,
       .ascii-btn.primary-glow,
-      .cursor {
+      .cursor,
+      .reply-panel {
         animation: none;
       }
       .view {
@@ -681,12 +857,65 @@
           <div id="skip-hint" class="skip-hint">tap letter to show all</div>
         </article>
 
-        <!-- Sparkles Button Beneath Sign-Off -->
+        <!-- Sparkles & Reply Buttons Beneath Sign-Off -->
         <div class="letter-footer-action">
           <button id="sparkle-btn" class="ascii-btn" type="button">
             [ ✦ Send Sparkles ]
           </button>
+          <button id="reply-toggle-btn" class="ascii-btn reply-trigger" type="button" aria-expanded="false" aria-controls="reply-panel">
+            [ ✉ Reply to Lon ]
+          </button>
         </div>
+
+        <!-- Collapsible Private Reply Panel (connected to Supabase) -->
+        <section id="reply-panel" class="reply-panel collapsed" aria-label="Send a reply to Lon">
+          <div class="reply-header">
+            <span class="reply-title">* REPLY TO LON *</span>
+            <span class="reply-sub">private note</span>
+          </div>
+
+          <form id="reply-form" class="reply-form" novalidate>
+            <div class="reply-field">
+              <label class="reply-label" for="reply-name">FROM:</label>
+              <input
+                id="reply-name"
+                class="reply-input"
+                type="text"
+                maxlength="80"
+                value="Janice"
+                placeholder="Your name"
+                autocomplete="name"
+              />
+            </div>
+
+            <div class="reply-field">
+              <label class="reply-label" for="reply-message">MESSAGE:</label>
+              <textarea
+                id="reply-message"
+                class="reply-textarea"
+                rows="4"
+                maxlength="1000"
+                placeholder="Write your reply for Lon here..."
+                required
+              ></textarea>
+              <div class="reply-meta">
+                <span>sent straight to Lon</span>
+                <span id="reply-counter">0 / 1000</span>
+              </div>
+            </div>
+
+            <div class="reply-actions">
+              <button id="reply-send-btn" class="ascii-btn" type="submit">
+                [ ➢ Send Reply ]
+              </button>
+              <button id="reply-cancel-btn" class="ctrl-btn" type="button">
+                [ ✕ Hide ]
+              </button>
+            </div>
+
+            <p id="reply-status" class="reply-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
       </div>
     </section>
   </main>
@@ -694,6 +923,15 @@
   <script>
     (function () {
       'use strict';
+
+      /* ===================================================================
+         0. Supabase Config
+         =================================================================== */
+      const SUPABASE_URL = 'https://iooybhgoqiqfifthtkrp.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_uJs9gpFsN67NBPBul0QF8g_OIX2iDpH';
+      const REPLIES_TABLE = 'replies';
+      const RECIPIENT_NAME = 'Lon';
+      const MAX_MESSAGE_LENGTH = 1000;
 
       /* ===================================================================
          1. Elements & State
@@ -716,6 +954,17 @@
       const sparkleLayer = document.getElementById('sparkle-layer');
       const snowCanvas = document.getElementById('snow-canvas');
 
+      // Reply panel elements
+      const replyToggleBtn = document.getElementById('reply-toggle-btn');
+      const replyPanel = document.getElementById('reply-panel');
+      const replyForm = document.getElementById('reply-form');
+      const replyNameInput = document.getElementById('reply-name');
+      const replyMessageInput = document.getElementById('reply-message');
+      const replyCounterEl = document.getElementById('reply-counter');
+      const replySendBtn = document.getElementById('reply-send-btn');
+      const replyCancelBtn = document.getElementById('reply-cancel-btn');
+      const replyStatusEl = document.getElementById('reply-status');
+
       const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const GIFT_NOTES = [
@@ -724,7 +973,7 @@
         '✦ All the kindness you give, back to you'
       ];
 
-    const LETTER_SEGMENTS = [
+      const LETTER_SEGMENTS = [
         { type: 'p', text: 'Merry Christmas, Janice!' },
         {
           type: 'p',
@@ -737,10 +986,11 @@
         { type: 'p', text: 'Enjoy the holidays and ingat lagi!' },
         { type: 'signoff', line1: 'Warmly,', name: 'Kuya Lon' }
       ];
-      
+
       let typingTimer = null;
       let isTyping = false;
       let isOpened = false;
+      let isSendingReply = false;
 
       /* ===================================================================
          2. Pure Web Audio API Music Box & Sound Effects
@@ -750,7 +1000,6 @@
       let musicTimer = null;
       let noteIndex = 0;
 
-      // Note frequencies (Hz)
       const NOTE = {
         REST: 0,
         G4: 392.00,
@@ -764,8 +1013,6 @@
         A5: 880.00
       };
 
-      // Gentle music-box rendition of "We Wish You a Merry Christmas"
-      // Each entry: [frequency, beats]
       const MELODY = [
         [NOTE.G4, 1],
         [NOTE.C5, 1], [NOTE.C5, 0.5], [NOTE.D5, 0.5], [NOTE.C5, 0.5], [NOTE.B4, 0.5],
@@ -794,7 +1041,6 @@
         }
       }
 
-      // Soft celesta / music-box tone with smooth envelope
       function playTone(freq, duration = 0.55, volume = 0.045, type = 'sine') {
         try {
           const ctx = initAudio();
@@ -809,7 +1055,6 @@
           osc.type = type;
           osc.frequency.setValueAtTime(freq, now);
 
-          // Subtle soft overtone for music-box shimmer
           oscOver.type = 'triangle';
           oscOver.frequency.setValueAtTime(freq * 2, now);
 
@@ -1015,7 +1260,6 @@
         skipHintEl.classList.remove('done');
         letterContentEl.innerHTML = '';
 
-        // Build flat list of typing steps
         const cursor = document.createElement('span');
         cursor.className = 'cursor';
         cursor.textContent = '▌';
@@ -1193,7 +1437,117 @@
       }
 
       /* ===================================================================
-         8. Interaction Handlers
+         8. Reply to Lon (Supabase REST API)
+         =================================================================== */
+      function setReplyStatus(text, type = '') {
+        replyStatusEl.textContent = text;
+        replyStatusEl.className = 'reply-status';
+        if (type) replyStatusEl.classList.add(type);
+      }
+
+      function updateReplyCounter() {
+        replyCounterEl.textContent = `${replyMessageInput.value.length} / ${MAX_MESSAGE_LENGTH}`;
+      }
+
+      function toggleReplyPanel(show) {
+        const shouldShow = typeof show === 'boolean' ? show : replyPanel.classList.contains('collapsed');
+        replyPanel.classList.toggle('collapsed', !shouldShow);
+        replyToggleBtn.setAttribute('aria-expanded', String(shouldShow));
+        replyToggleBtn.textContent = shouldShow ? '[ ✉ Close Reply ]' : '[ ✉ Reply to Lon ]';
+
+        if (shouldShow) {
+          setTimeout(() => {
+            replyPanel.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+            replyMessageInput.focus({ preventScroll: true });
+          }, 60);
+        }
+      }
+
+      async function sendReplyToSupabase(senderName, messageText) {
+        const endpoint = `${SUPABASE_URL}/rest/v1/${REPLIES_TABLE}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_PUBLISHABLE_KEY,
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            sender_name: senderName,
+            recipient: RECIPIENT_NAME,
+            message: messageText
+          })
+        });
+
+        if (!res.ok) {
+          const detail = await res.text().catch(() => '');
+          throw new Error(`Supabase error ${res.status}: ${detail || res.statusText}`);
+        }
+      }
+
+      replyToggleBtn.addEventListener('click', () => {
+        toggleReplyPanel();
+      });
+
+      replyCancelBtn.addEventListener('click', () => {
+        toggleReplyPanel(false);
+      });
+
+      replyMessageInput.addEventListener('input', updateReplyCounter);
+
+      replyMessageInput.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          replyForm.requestSubmit();
+        }
+      });
+
+      replyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSendingReply) return;
+
+        const senderName = replyNameInput.value.trim().slice(0, 80) || 'Janice';
+        const messageText = replyMessageInput.value.trim();
+
+        if (!messageText) {
+          setReplyStatus('Please write a message first.', 'err');
+          replyMessageInput.focus();
+          return;
+        }
+
+        if (messageText.length > MAX_MESSAGE_LENGTH) {
+          setReplyStatus(`Message must be ${MAX_MESSAGE_LENGTH} characters or less.`, 'err');
+          return;
+        }
+
+        isSendingReply = true;
+        replySendBtn.disabled = true;
+        replySendBtn.textContent = '[ ... Sending ]';
+        setReplyStatus('Sending your note to Lon...', 'sending');
+
+        try {
+          await sendReplyToSupabase(senderName, messageText);
+
+          replyMessageInput.value = '';
+          updateReplyCounter();
+          setReplyStatus('✦ Reply sent! Thank you for writing back.', 'ok');
+
+          initAudio();
+          playGiftChime();
+          const rect = replySendBtn.getBoundingClientRect();
+          spawnSparkles(rect.left + rect.width / 2, rect.top, 20);
+        } catch (err) {
+          console.error('Failed to send reply:', err);
+          setReplyStatus('Could not send right now. Please try again.', 'err');
+        } finally {
+          isSendingReply = false;
+          replySendBtn.disabled = false;
+          replySendBtn.textContent = '[ ➢ Send Reply ]';
+        }
+      });
+
+      /* ===================================================================
+         9. Interaction Handlers
          =================================================================== */
       function openLetter() {
         if (isOpened) return;
@@ -1252,7 +1606,7 @@
 
           btn.classList.add('opened');
           giftNoteEl.classList.remove('empty', 'pop');
-          void giftNoteEl.offsetWidth; // trigger reflow for smooth re-pop
+          void giftNoteEl.offsetWidth;
           giftNoteEl.textContent = note;
           giftNoteEl.classList.add('pop');
 
@@ -1269,10 +1623,11 @@
       });
 
       /* ===================================================================
-         9. Initialize
+         10. Initialize
          =================================================================== */
       renderEnvelope();
       treeArtEl.innerHTML = buildTreeHTML();
+      updateReplyCounter();
       startTwinkleLoop();
       initSnow();
     })();
